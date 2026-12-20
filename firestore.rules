@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Helpers ----------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(espacioData) {
+      return isSignedIn() && espacioData.ownerId == request.auth.uid;
+    }
+
+    function isMember(espacioData) {
+      return isSignedIn() && (
+        espacioData.ownerId == request.auth.uid ||
+        (espacioData.miembros != null && request.auth.uid in espacioData.miembros)
+      );
+    }
+
+    // ---------- Colección principal: espacios ----------
+    match /espacios/{espacioId} {
+
+      // Crear: cualquier usuario autenticado, siempre que se ponga a sí mismo como owner
+      allow create: if isSignedIn()
+                    && request.resource.data.ownerId == request.auth.uid;
+
+      // Leer: solo si eres miembro (dueño o invitado)
+      allow read: if isMember(resource.data);
+
+      // Actualizar: solo el dueño, y no puede cambiar ownerId
+      allow update: if isOwner(resource.data)
+                    && request.resource.data.ownerId == resource.data.ownerId;
+
+      // Borrar: solo el dueño
+      allow delete: if isOwner(resource.data);
+
+      // ---------- Subcolección: movimientos ----------
+      match /movimientos/{movimientoId} {
+
+        function parentEspacio() {
+          return get(/databases/$(database)/documents/espacios/$(espacioId)).data;
+        }
+
+        // Leer: cualquier miembro del espacio
+        allow read: if isMember(parentEspacio());
+
+        // Crear: miembro del espacio, y creadoPor = yo
+        allow create: if isSignedIn()
+                      && isMember(parentEspacio())
+                      && request.resource.data.creadoPor == request.auth.uid;
+
+        // Actualizar: solo quien lo creó
+        allow update: if isSignedIn()
+                      && isMember(parentEspacio())
+                      && resource.data.creadoPor == request.auth.uid;
+
+        // Borrar: quien lo creó o el dueño del espacio
+        allow delete: if isSignedIn()
+                      && (isOwner(parentEspacio())
+                          || resource.data.creadoPor == request.auth.uid);
+      }
+
+      // ---------- Subcolección: categorias ----------
+      match /categorias/{categoriaId} {
+
+        function parentEspacioCat() {
+          return get(/databases/$(database)/documents/espacios/$(espacioId)).data;
+        }
+
+        // Leer: cualquier miembro
+        allow read: if isMember(parentEspacioCat());
+
+        // Escribir: solo el dueño del espacio
+        allow write: if isOwner(parentEspacioCat());
+      }
+    }
+
+    // ---------- Cualquier otra ruta queda bloqueada ----------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

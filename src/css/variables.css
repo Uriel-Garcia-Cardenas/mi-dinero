@@ -1,0 +1,44 @@
+/* src/css/variables.css
+   Paleta y variables globales — estilo "Clean Finance" (Opción A).
+   Aquí cambiaremos a dark mode más adelante con [data-theme="dark"]. */
+
+:root {
+  /* Colores base */
+  --bg:            #f6f7f9;
+  --surface:       #ffffff;
+  --surface-2:     #f0f2f5;
+  --border:        #e4e7eb;
+
+  /* Texto */
+  --text:          #1a1d21;
+  --text-muted:    #6b7280;
+  --text-faint:    #9aa1ab;
+
+  /* Acentos */
+  --primary:       #2563eb;   /* azul principal */
+  --primary-hover: #1d4ed8;
+  --success:       #16a34a;   /* verde ingresos */
+  --success-bg:    #dcfce7;
+  --danger:        #dc2626;   /* rojo gastos */
+  --danger-bg:     #fee2e2;
+  --warning:       #d97706;
+
+  /* Radios y sombras */
+  --radius:        14px;
+  --radius-sm:     8px;
+  --shadow-sm:     0 1px 2px rgba(0,0,0,.05);
+  --shadow:        0 4px 14px rgba(0,0,0,.06);
+
+  /* Tipografía */
+  --font:          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                   "Helvetica Neue", Arial, sans-serif;
+  --font-mono:     ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Espaciado */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+}

@@ -1,0 +1,23 @@
+# dependencias
+node_modules/
+
+# firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+*.log
+
+# secretos
+.env
+.env.local
+serviceAccountKey.json
+
+# sistema
+.DS_Store
+Thumbs.db
+
+# editor
+.vscode/
+*.code-workspace
+.idea/
